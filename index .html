@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Criança Segura | Monitoramento Veicular Inteligente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f0f5 0%, #dbe6ed 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Container principal estilo glassmorphism moderno */
+        .app-container {
+            max-width: 560px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 44px;
+            overflow: hidden;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+
+        /* Header profissional com gradiente */
+        .modern-header {
+            background: linear-gradient(135deg, #0B2F5F 0%, #1C4E80 100%);
+            padding: 28px 24px;
+            text-align: center;
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .modern-header h1 {
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .modern-header p {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        /* Status bluetooth integrado */
+        .bluetooth-bar {
+            background: #102a41;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border-bottom: 1px solid #2c4c6e;
+        }
+
+        .bt-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.12);
+            padding: 5px 12px;
+            border-radius: 60px;
+        }
+
+        .bt-led {
+            width: 10px;
+            height: 10px;
+            border-radius: 10px;
+            background-color: #4cd964;
+            box-shadow: 0 0 6px #4cd964;
+            transition: 0.2s;
+        }
+
+        .bt-led.disconnected {
+            background-color: #ff3b30;
+            box-shadow: 0 0 4px #ff3b30;
+        }
+
+        .car-signal {
+            font-size: 0.75rem;
+            background: #1f4e79;
+            padding: 4px 10px;
+            border-radius: 30px;
+        }
+
+        /* Cards estilo neumorfismo suave */
+        .card-modern {
+            background: white;
+            margin: 18px 20px;
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03), 0 4px 8px rgba(0,0,0,0.05);
+            transition: transform 0.1s ease;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            border-left: 4px solid #1C6FB4;
+            padding-left: 14px;
+        }
+
+        .card-header h2 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #0B2F5F;
+            letter-spacing: -0.2px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 0.95rem;
+        }
+
+        label {
+            font-weight: 600;
+            color: #2c3e4e;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-modern {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 18px;
+            border: 1.5px solid #e2e8f0;
+            background: #fefefe;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            margin-bottom: 14px;
+        }
+
+        .input-modern:focus {
+            outline: none;
+            border-color: #1C6FB4;
+            box-shadow: 0 0 0 3px rgba(28,111,180,0.2);
+        }
+
+        .status-badge {
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 50px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            display: inline-block;
+        }
+
+        .status-badge.alert {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .status-badge.emergency {
+            background: #b71c1c;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1);}
+            50% { opacity: 0.85; transform: scale(1.02);}
+            100% { opacity: 1; transform: scale(1);}
+        }
+
+        /* Botões modernos */
+        .btn {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 44px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 12px;
+            background: #f1f5f9;
+            color: #1e293b;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-primary {
+            background: #FF8C42;
+            color: white;
+            box-shadow: 0 8px 18px rgba(255,140,66,0.25);
+        }
+
+        .btn-emerg {
+            background: #E53935;
+            color: white;
+            box-shadow: 0 8px 20px rgba(229,57,53,0.3);
+            font-size: 1rem;
+        }
+
+        .btn-contact {
+            background: #2E7D32;
+            color: white;
+        }
+
+        .btn-location {
+            background: #1E88E5;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #475569;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(0.96);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .temp-readout {
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            background: #f0f6fe;
+            border-radius: 60px;
+            padding: 12px;
+            margin: 10px 0;
+            letter-spacing: 1px;
+        }
+
+        .alert-message {
+            background: #ffe6e5;
+            border-radius: 20px;
+            padding: 12px;
+            font-size: 0.8rem;
+            color: #b91c1c;
+            margin: 8px 0;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.7rem;
+            color: #5a6e7c;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            background: white;
+        }
+
+        hr {
+            margin: 8px 0;
+            border: none;
+            border-top: 1px solid #eef2f6;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="modern-header">
+        <h1>👶 Criança Segura <span style="font-size: 1.4rem;">🚗</span></h1>
+        <p>Proteção inteligente dentro do automóvel</p>
+    </div>
+
+    <!-- Simulação de Bluetooth do Carro -->
+    <div class="bluetooth-bar" id="bluetoothBar">
+        <div class="bt-status" id="btStatus">
+            <span class="bt-led" id="btLed"></span>
+            <span id="btText">🔌 Conectando ao veículo...</span>
+        </div>
+        <div class="car-signal" id="carSignal">📡 BUSCANDO OBD-II</div>
+    </div>
+
+    <div class="card-modern">
+        <div class="card-header">
+            <h2>👧 Dados da Criança</h2>
+        </div>
+        <label>Nome completo</label>
+        <input type="text" id="nomeCrianca" class="input-modern" value="João Pedro Santos">
+
+        <label>Idade (anos)</label>
+        <input type="number" id="idadeCrianca" class="input-modern" value="3">
+
+        <div class="info-row">
+            <span style="font-weight:600;">🛡️ Status atual:</span>
+            <span id="statusCrianca" class="status-badge">Em Segurança</span>
+        </div>
+    </div>
+
+    <div class="card-modern">
+        <div class="card-header">
+            <h2>🌡️ Climatização Inteligente</h2>
+        </div>
+        <div class="temp-readout" id="temperaturaDisplay">-- °C</div>
+        <button class="btn btn-primary" id="verificarTempBtn">🌡️ Verificar Temperatura (Veículo)</button>
+        <div id="alertBox" style="min-height: 50px;"></div>
+        <p style="font-size:0.7rem; color:#4b6a8b; margin-top:8px;">* Temperatura simulada via sensor Bluetooth do veículo</p>
+    </div>
+
+    <div class="card-modern">
+        <div class="card-header">
+            <h2>📍 Geolocalização Ativa</h2>
+        </div>
+        <div id="locationInfo" style="background:#f2f6fc; padding:12px; border-radius:24px; font-size:0.9rem; margin-bottom:8px;">
+            📍 Aguardando localização...
+        </div>
+        <button class="btn btn-location" id="atualizarLocalBtn">📍 Atualizar Localização</button>
+    </div>
+
+    <div class="card-modern">
+        <div class="card-header">
+            <h2>👩‍🦰 Responsável 1</h2>
+        </div>
+        <input type="text" id="resp1Nome" class="input-modern" value="Maria Silva">
+        <input type="tel" id="resp1Tel" class="input-modern" value="(31) 99999-1111">
+        <button class="btn btn-contact" id="contatoResp1Btn">📞 Notificar Responsável 1</button>
+    </div>
+
+    <div class="card-modern">
+        <div class="card-header">
+            <h2>👨‍🦱 Responsável 2</h2>
+        </div>
+        <input type="text" id="resp2Nome" class="input-modern" value="José Silva">
+        <input type="tel" id="resp2Tel" class="input-modern" value="(31) 99999-2222">
+        <button class="btn btn-contact" id="contatoResp2Btn">📞 Notificar Responsável 2</button>
+    </div>
+
+    <div class="card-modern">
+        <div class="card-header">
+            <h2>🚨 Central de Emergência</h2>
+        </div>
+        <button class="btn btn-emerg" id="emergenciaBtn">🚨 ACIONAR EMERGÊNCIA (SOS)</button>
+        <p style="font-size:0.7rem; margin-top:10px; color:#7f8c8d;">Chama responsáveis + alerta sonoro/vibratório</p>
+    </div>
+    <footer>
+        🔒 Monitoramento veicular inteligente | Bluetooth OBD-II Simulado
+    </footer>
+</div>
+
+<script>
+    // ================================
+    // SIMULAÇÃO DE CONEXÃO BLUETOOTH DO CARRO
+    // ================================
+    let bluetoothConnected = false;
+    let simulatedTemperature = 24;   // temperatura simulada atual
+    let currentStatus = "safe";      // safe, alert, emergency
+
+    const btLed = document.getElementById('btLed');
+    const btTextSpan = document.getElementById('btText');
+    const carSignalSpan = document.getElementById('carSignal');
+    const temperaturaDisplay = document.getElementById('temperaturaDisplay');
+    const statusSpan = document.getElementById('statusCrianca');
+    const alertBox = document.getElementById('alertBox');
+
+    // Função para atualizar UI baseada no status global
+    function updateUIByStatus() {
+        if (currentStatus === "emergency") {
+            statusSpan.innerText = "🚨 EMERGÊNCIA ATIVA";
+            statusSpan.className = "status-badge emergency";
+        } else if (currentStatus === "alert") {
+            statusSpan.innerText = "⚠️ ALERTA DE CALOR";
+            statusSpan.className = "status-badge alert";
+        } else {
+            statusSpan.innerText = "✅ Em Segurança";
+            statusSpan.className = "status-badge";
+        }
+    }
+
+    // Notificação geral com fallback para vibração (se suportado)
+    function triggerNotification(message, isEmergency = false) {
+        // Alerta visual suave (toast style)
+        const tempAlert = document.createElement('div');
+        tempAlert.innerText = message;
+        tempAlert.style.position = 'fixed';
+        tempAlert.style.bottom = '20px';
+        tempAlert.style.left = '20px';
+        tempAlert.style.right = '20px';
+        tempAlert.style.maxWidth = '400px';
+        tempAlert.style.margin = '0 auto';
+        tempAlert.style.backgroundColor = isEmergency ? '#d32f2f' : '#1565c0';
+        tempAlert.style.color = 'white';
+        tempAlert.style.padding = '14px 18px';
+        tempAlert.style.borderRadius = '60px';
+        tempAlert.style.fontWeight = 'bold';
+        tempAlert.style.boxShadow = '0 8px 20px rgba(0,0,0,0.2)';
+        tempAlert.style.zIndex = '9999';
+        tempAlert.style.textAlign = 'center';
+        tempAlert.style.fontSize = '0.9rem';
+        document.body.appendChild(tempAlert);
+        setTimeout(() => { tempAlert.remove(); }, 3000);
+
+        // Vibração se suportado e for emergência ou alerta grave
+        if (isEmergency && navigator.vibrate) {
+            navigator.vibrate([400, 200, 400]);
+        } else if (isEmergency === false && navigator.vibrate) {
+            navigator.vibrate(100);
+        }
+        // Fallback de alerta para emergência critica por segurança
+        if (isEmergency) {
+            console.warn("EMERGÊNCIA: " + message);
+        }
+    }
+
+    // Simular conexão Bluetooth após carregamento (com animação)
+    function connectBluetoothCar() {
+        let attempts = 0;
+        const interval = setInterval(() => {
+            attempts++;
+            if (attempts === 1) {
+                btTextSpan.innerHTML = "🔄 Pareando com módulo OBD-II...";
+                carSignalSpan.innerHTML = "📡 HANDSHAKE";
+            } else if (attempts === 2) {
+                btTextSpan.innerHTML = "🔐 Autenticando sensor in-car...";
+                carSignalSpan.innerHTML = "🔑 CHAVE VEÍCULO OK";
+            } else if (attempts === 3) {
+                clearInterval(interval);
+                bluetoothConnected = true;
+                btLed.classList.remove('disconnected');
+                btTextSpan.innerHTML = "✅ Conectado: Sensor Automotivo";
+                carSignalSpan.innerHTML = "🚗 Bluetooth Ativo | OBD-II Link";
+                triggerNotification("Veículo conectado via Bluetooth. Monitoramento ativo.", false);
+                // Buscar temperatura inicial do veículo após conexão
+                fetchTemperatureFromCar();
+                // Atualizar periodicamente a cada 25 segundos (simulação de dados reais)
+                setInterval(() => {
+                    if (bluetoothConnected) {
+                        fetchTemperatureFromCar();
+                    }
+                }, 25000);
+            }
+        }, 800);
+    }
+
+    // Função que simula leitura de temperatura via Bluetooth do carro (com variação realista)
+    function fetchTemperatureFromCar() {
+        if (!bluetoothConnected) {
+            temperaturaDisplay.innerHTML = "--- °C";
+            return;
+        }
+        // Simula oscilação de temperatura interna baseado em horário e aleatório
+        let baseTemp = 28; // temperatura base simulada
+        let randomFactor = Math.random() * 12; // 0 a 12 graus extra
+        let newTemp = baseTemp + randomFactor;
+        // probabilidade de calor extremo entre 39°C e 48°C
+        if (Math.random() < 0.35 && newTemp < 42) newTemp += 5;
+        newTemp = Math.min(52, Math.max(18, Math.floor(newTemp * 10) / 10));
+        simulatedTemperature = newTemp;
+        temperaturaDisplay.innerHTML = simulatedTemperature + " °C";
+
+        // Lógica de decisão de alerta (baseado na temperatura)
+        const idade = parseInt(document.getElementById('idadeCrianca').value) || 3;
+        let riscoTemp = false;
+        if (simulatedTemperature >= 39.5) {
+            riscoTemp = true;
+        }
+        if (simulatedTemperature >= 40.0) {
+            if (currentStatus !== "emergency") {
+                currentStatus = "alert";
+                updateUIByStatus();
+                const msg = `⚠️ ALERTA CRÍTICO: Temperatura ${simulatedTemperature}°C no habitáculo! Risco para criança. Notifique responsáveis.`;
+                alertBox.innerHTML = `<div class="alert-message">⚠️ ${msg}</div>`;
+                triggerNotification(msg, false);
+                // Notificação automática para ambos responsáveis em caso de alerta extremo
+                if (simulatedTemperature >= 41) {
+                    autoNotifyGuardians(`URGENTE: Temperatura ${simulatedTemperature}°C dentro do veículo. Verifique a criança!`);
+                }
+            }
+        } else {
+            if (currentStatus !== "emergency") {
+                currentStatus = "safe";
+                updateUIByStatus();
+                alertBox.innerHTML = "";
+            }
+        }
+        // Se temperatura normalizar, remove alerta
+        if (simulatedTemperature < 39 && currentStatus === "alert") {
+            currentStatus = "safe";
+            updateUIByStatus();
+            alertBox.innerHTML = "<div style='color:green;'>✅ Temperatura normalizada. Condição segura.</div>";
+            setTimeout(() => {
+                if (currentStatus !== "alert") alertBox.innerHTML = "";
+            }, 4000);
+        }
+    }
+
+    // Função manual do botão verificar temperatura (chama leitura Bluetooth)
+    function verificarTemperaturaManual() {
+        if (!bluetoothConnected) {
+            triggerNotification("Aguardando conexão Bluetooth com o veículo...", false);
+            return;
+        }
+        fetchTemperatureFromCar();
+        triggerNotification(`Leitura via Bluetooth: ${simulatedTemperature}°C`, false);
+    }
+
+    // Notificações automáticas para os responsáveis quando alerta é forte
+    function autoNotifyGuardians(message) {
+        const resp1Nome = document.getElementById('resp1Nome').value || "Responsável 1";
+        const resp2Nome = document.getElementById('resp2Nome').value || "Responsável 2";
+        triggerNotification(`${resp1Nome} e ${resp2Nome} foram notificados: ${message}`, false);
+        // simulacao de envio push no log
+        console.log(`[AutoNotificação] ${resp1Nome} | ${resp2Nome} -> ${message}`);
+    }
+
+    // Contatar responsável 1
+    function contatarResponsavel1() {
+        const nome = document.getElementById('resp1Nome').value;
+        const tel = document.getElementById('resp1Tel').value;
+        triggerNotification(`📞 Notificando ${nome} (${tel}): Alerta do sistema Criança Segura`, false);
+        // Simula envio de SMS/push
+    }
+
+    function contatarResponsavel2() {
+        const nome = document.getElementById('resp2Nome').value;
+        const tel = document.getElementById('resp2Tel').value;
+        triggerNotification(`📞 Notificando ${nome} (${tel}): Alerta do sistema Criança Segura`, false);
+    }
+
+    // Acionar emergência - estado de emergência geral
+    function acionarEmergencia() {
+        if (!bluetoothConnected) {
+            triggerNotification("⚠️ Veículo sem conexão Bluetooth. Emergência ainda assim acionada!", true);
+        }
+        currentStatus = "emergency";
+        updateUIByStatus();
+        const nomeCrianca = document.getElementById('nomeCrianca').value || "Criança";
+        const idade = document.getElementById('idadeCrianca').value;
+        const resp1 = document.getElementById('resp1Nome').value;
+        const resp2 = document.getElementById('resp2Nome').value;
+
+        // Alerta box com mensagem crítica
+        alertBox.innerHTML = `<div class="alert-message" style="background:#ffcdd2; color:#b71c1c;">🚨 EMERGÊNCIA ACIONADA! 🚨 Temperatura e risco avaliado. Contate urgente os responsáveis e serviços.</div>`;
+        triggerNotification(`🚨 EMERGÊNCIA: ${nomeCrianca} (${idade} anos) necessita assistência imediata! Responsáveis: ${resp1} / ${resp2}`, true);
+
+        // Simular chamada automática de emergência
+        if (navigator.vibrate) navigator.vibrate([500, 300, 500, 300, 1000]);
+
+        // Envio de localização em caso de emergência (se geolocalização ativa)
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((pos) => {
+                const lat = pos.coords.latitude.toFixed(5);
+                const lon = pos.coords.longitude.toFixed(5);
+                triggerNotification(`📍 Localização de emergência: ${lat}, ${lon} enviada para contatos`, false);
+            }, () => {});
+        }
+
+        // (Opcional) reverter emergência somente por botão extra? Mantém emergência ativa até ação manual de reset? O app permite reiniciar a verificação, mas o usuário pode redefinir resetando status com temperatura normal. Porém iremos adicionar um reset implícito se temperatura normalizar? Não alteraremos abruptamente emergência, mas o usuário pode "verificar temperatura" para reavaliar.
+        // Para não ficar travado, incluimos método de reset simples:
+        setTimeout(() => {
+            if (currentStatus === "emergency") {
+                // Após 20 segundos, se temperatura estiver OK, sugere aliviar, mas não automaticamente desarma (segurança)
+                if (simulatedTemperature < 38) {
+                    alertBox.innerHTML += `<div style="margin-top:8px;">🔔 Temperatura atual segura (${simulatedTemperature}°C). Caso queira finalizar emergência, verifique novamente.</div>`;
+                }
+            }
+        }, 15000);
+    }
+
+    // Geolocalização moderna
+    function obterLocalizacaoAtual() {
+        const locationDiv = document.getElementById('locationInfo');
+        if (!navigator.geolocation) {
+            locationDiv.innerHTML = "❌ Geolocalização não suportada neste navegador.";
+            return;
+        }
+        locationDiv.innerHTML = "📍 Obtendo localização via GPS...";
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const lat = position.coords.latitude.toFixed(6);
+                const lon = position.coords.longitude.toFixed(6);
+                const precisao = position.coords.accuracy.toFixed(0);
+                locationDiv.innerHTML = `📍 <strong>Latitude:</strong> ${lat}<br>📍 <strong>Longitude:</strong> ${lon}<br>🎯 Precisão: ±${precisao}m<br>🕒 Atualizado: ${new Date().toLocaleTimeString()}`;
+                triggerNotification("Localização do veículo atualizada com sucesso", false);
+            },
+            (error) => {
+                let msg = "Erro de localização: ";
+                if (error.code === 1) msg += "Permissão negada.";
+                else if (error.code === 2) msg += "Indisponível.";
+                else msg += "Tente novamente.";
+                locationDiv.innerHTML = `📍 Falha: ${msg}`;
+                triggerNotification(msg, false);
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    }
+
+    // Inicializar conexão Bluetooth simulada ao carregar a página
+    window.addEventListener('DOMContentLoaded', () => {
+        connectBluetoothCar();
+
+        // Eventos dos botões
+        document.getElementById('verificarTempBtn').addEventListener('click', () => {
+            if (!bluetoothConnected) triggerNotification("Sistema Bluetooth não conectado. Aguarde pareamento...", false);
+            verificarTemperaturaManual();
+        });
+        document.getElementById('contatoResp1Btn').addEventListener('click', contatarResponsavel1);
+        document.getElementById('contatoResp2Btn').addEventListener('click', contatarResponsavel2);
+        document.getElementById('emergenciaBtn').addEventListener('click', acionarEmergencia);
+        document.getElementById('atualizarLocalBtn').addEventListener('click', obterLocalizacaoAtual);
+
+        // Carrega localização inicial se houver permissão
+        setTimeout(() => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    const lat = pos.coords.latitude.toFixed(5);
+                    const lon = pos.coords.longitude.toFixed(5);
+                    document.getElementById('locationInfo').innerHTML = `📍 Latitude: ${lat}<br>📍 Longitude: ${lon}<br>🛰️ GPS Sincronizado`;
+                }, () => {});
+            }
+        }, 1000);
+    });
+
+    // Expor funções globais para debug? não necessário, mas para segurança manter escopo.
+    // Atualizar status de emergência caso usuário clique e reforce
+    // Ao conectar, simula primeira leitura de temperatura.
+    function fetchInitialTemp() {
+        setTimeout(() => {
+            if (bluetoothConnected) fetchTemperatureFromCar();
+        }, 1800);
+    }
+    window.fetchInitialTemp = fetchInitialTemp;
+    // override
+    const origConnect = connectBluetoothCar;
+    window.connectBluetoothCar = connectBluetoothCar;
+    setTimeout(() => {
+        if (bluetoothConnected === false) {
+            // Forçar sincronia
+        }
+    }, 2000);
+</script>
+</body>
+</html>
